@@ -1,0 +1,7 @@
+numpy<2.0
+faiss-cpu
+opencv-python
+flask
+ultralytics
+insightface
+onnxruntime

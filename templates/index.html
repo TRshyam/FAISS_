@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA Security System | AI Face Tracking & FAISS Vector Search</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Navigation Header -->
+        <header class="app-header">
+            <div class="logo-section">
+                <div class="radar-dot active"></div>
+                <i class="fa-solid fa-shield-halved logo-icon"></i>
+                <span class="logo-text">AURA <span class="sub-logo">Surveillance</span></span>
+            </div>
+            <div class="system-time">
+                <i class="fa-regular fa-clock"></i>
+                <span id="current-time">00:00:00 UTC</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="dashboard-grid">
+            
+            <!-- Left Side: Live Feed -->
+            <section class="feed-panel card">
+                <div class="card-header">
+                    <div class="title-wrap">
+                        <i class="fa-solid fa-video red-pulse"></i>
+                        <h2>Live Camera Stream</h2>
+                    </div>
+                    <div class="status-badge" id="camera-status">
+                        <span class="dot"></span>
+                        <span class="status-txt">LIVE</span>
+                    </div>
+                </div>
+                <div class="video-container">
+                    <img id="video-feed" src="/api/stream" alt="Security Camera Stream">
+                    <div class="camera-grid-overlay"></div>
+                    <div class="hud-box top-left">CAMERA_01 | 1080p</div>
+                    <div class="hud-box bottom-right" id="hud-fps">0.0 FPS</div>
+                </div>
+                <div class="hud-stats-row">
+                    <div class="hud-stat">
+                        <span class="label">System State</span>
+                        <span class="value text-success">SECURE</span>
+                    </div>
+                    <div class="hud-stat">
+                        <span class="label">Hardware Acceleration</span>
+                        <span class="value" id="hud-hardware">CPU (ONNX)</span>
+                    </div>
+                    <div class="hud-stat">
+                        <span class="label">Retrieval Engine</span>
+                        <span class="value">FAISS IndexFlatL2</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Side: Stats, User Registration & Settings -->
+            <div class="right-column-stack">
+                
+                <!-- Quick Statistics Cards -->
+                <section class="stats-row">
+                    <div class="stat-card card">
+                        <div class="icon-wrap bg-blue-tint">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-num" id="stat-total-visitors">0</span>
+                            <span class="stat-label">Total Visitors</span>
+                        </div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="icon-wrap bg-green-tint">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-num" id="stat-known-detections">0</span>
+                            <span class="stat-label">Known Profiles</span>
+                        </div>
+                    </div>
+                    <div class="stat-card card stranger-alert-border" id="stat-strangers-card">
+                        <div class="icon-wrap bg-red-tint">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div class="stat-data">
+                            <span class="stat-num text-danger" id="stat-stranger-alerts">0</span>
+                            <span class="stat-label">Stranger Alerts</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Registered Users List & Registration Form -->
+                <section class="users-panel card">
+                    <div class="card-header">
+                        <div class="title-wrap">
+                            <i class="fa-solid fa-address-book"></i>
+                            <h2>Database Profiles</h2>
+                        </div>
+                        <button class="btn btn-primary" id="open-register-btn">
+                            <i class="fa-solid fa-plus"></i> Add Profile
+                        </button>
+                    </div>
+                    
+                    <div class="users-list-container">
+                        <ul id="users-list" class="users-list">
+                            <!-- Populated dynamically -->
+                            <li class="list-placeholder">No registered users</li>
+                        </ul>
+                    </div>
+                </section>
+                
+            </div>
+            
+            <!-- Bottom Panel: Events & Logs -->
+            <section class="logs-panel card">
+                <div class="card-header">
+                    <div class="title-wrap">
+                        <i class="fa-solid fa-list-check"></i>
+                        <h2>Real-Time Security Event Log</h2>
+                    </div>
+                    <div class="log-indicator">
+                        <span class="pulse-ring"></span>
+                        <span class="indicator-text">Auto-polling</span>
+                    </div>
+                </div>
+                <div class="logs-table-wrapper">
+                    <table class="logs-table">
+                        <thead>
+                            <tr>
+                                <th>Timestamp</th>
+                                <th>Tracking ID</th>
+                                <th>Identified ID</th>
+                                <th>Event Level</th>
+                                <th>Captured Image</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-tbody">
+                            <tr>
+                                <td colspan="5" class="table-placeholder">Awaiting events from live stream...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Registration Modal -->
+    <div class="modal-backdrop" id="register-modal">
+        <div class="modal card">
+            <div class="modal-header">
+                <h2>Register New Identity</h2>
+                <button class="close-btn" id="close-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="register-form" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" name="name" required placeholder="e.g., Shyam Sundar">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-image">Face Photograph</label>
+                        <div class="file-drop-zone" id="file-drop-zone">
+                            <i class="fa-solid fa-cloud-arrow-up drop-icon"></i>
+                            <p>Drag and drop a face photo here, or <span class="highlight">browse</span></p>
+                            <input type="file" id="reg-image" name="image" accept="image/*" required>
+                            <div class="file-preview" id="file-preview"></div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-register-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="submit-register-btn">
+                            <span class="btn-text">Build & Register</span>
+                            <span class="spinner hidden"><i class="fa-solid fa-circle-notch fa-spin"></i></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Detail Modal -->
+    <div class="modal-backdrop" id="image-modal">
+        <div class="modal card image-modal-content">
+            <div class="modal-header">
+                <h2 id="image-modal-title">Stranger Captured Snapshot</h2>
+                <button class="close-btn" id="close-image-modal">&times;</button>
+            </div>
+            <div class="modal-body centered-body">
+                <img id="detail-image" src="" alt="Captured Face Crop">
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
